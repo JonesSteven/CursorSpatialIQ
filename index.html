@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spatial IQ Test</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            overflow-x: hidden;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            color: white;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+        
+        .game-container {
+            display: grid;
+            grid-template-columns: 480px 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        
+        .primary-area {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        .comparison-area {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        .info-panel {
+            margin-top: 20px;
+            padding: 20px;
+            background: #f8fafc;
+            border-radius: 10px;
+            border: 1px solid #e2e8f0;
+        }
+        
+        .control-panel {
+            margin-top: 20px;
+            padding: 20px;
+            background: #f8fafc;
+            border-radius: 10px;
+            border: 1px solid #e2e8f0;
+        }
+        
+        .primary-object-section {
+            margin-bottom: 20px;
+        }
+        
+        .primary-object-section h2 {
+            margin-bottom: 15px;
+            color: #4a5568;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 10px;
+        }
+        
+        .primary-object-container {
+            width: 100%;
+            height: 250px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            position: relative;
+            background: #f8fafc;
+        }
+        
+        .rotation-controls {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .axis-controls {
+            text-align: center;
+        }
+        
+        .axis-controls h4 {
+            margin-bottom: 8px;
+            color: #4a5568;
+            font-size: 0.85em;
+            font-weight: 600;
+            text-align: center;
+        }
+        
+        .axis-buttons {
+            display: flex;
+            gap: 5px;
+        }
+        
+        .rotate-btn {
+            flex: 1;
+            padding: 10px 8px;
+            border: none;
+            border-radius: 6px;
+            background: #4299e1;
+            color: white;
+            cursor: pointer;
+            font-size: 0.75em;
+            font-weight: 500;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+        }
+        
+        .rotate-btn:hover {
+            background: #3182ce;
+            transform: translateY(-1px);
+        }
+        
+        .rotate-btn:active {
+            transform: translateY(0);
+        }
+        
+        .rotate-icon {
+            font-size: 1.1em;
+            font-weight: bold;
+        }
+        
+        .demo-shape {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 10px;
+            height: 60px;
+            position: relative;
+        }
+        
+        .demo-cube {
+            width: 30px;
+            height: 30px;
+            position: relative;
+            transform-style: preserve-3d;
+            margin-bottom: 5px;
+        }
+        
+        .cube-face {
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            border: 1px solid #2d3748;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 8px;
+            font-weight: bold;
+            color: #2d3748;
+        }
+        
+        .cube-face.front {
+            background: #e6fffa;
+            transform: translateZ(15px);
+        }
+        
+        .cube-face.back {
+            background: #fed7d7;
+            transform: rotateY(180deg) translateZ(15px);
+        }
+        
+        .cube-face.left {
+            background: #fef5e7;
+            transform: rotateY(-90deg) translateZ(15px);
+        }
+        
+        .cube-face.right {
+            background: #e6fffa;
+            transform: rotateY(90deg) translateZ(15px);
+        }
+        
+        .cube-face.top {
+            background: #edf2f7;
+            transform: rotateX(90deg) translateZ(15px);
+        }
+        
+        .cube-face.bottom {
+            background: #f7fafc;
+            transform: rotateX(-90deg) translateZ(15px);
+        }
+        
+        .demo-arrow {
+            font-size: 14px;
+            color: #4299e1;
+            font-weight: bold;
+            text-align: center;
+        }
+        
+        /* Roll demonstration - tilts left and right */
+        .roll-demo {
+            animation: rollDemo 3s infinite ease-in-out;
+            transform: perspective(100px) rotateX(-10deg) rotateY(20deg);
+        }
+        
+        @keyframes rollDemo {
+            0%, 100% { transform: perspective(100px) rotateX(-10deg) rotateY(20deg) rotateZ(0deg); }
+            25% { transform: perspective(100px) rotateX(-10deg) rotateY(20deg) rotateZ(-25deg); }
+            75% { transform: perspective(100px) rotateX(-10deg) rotateY(20deg) rotateZ(25deg); }
+        }
+        
+        /* Pitch demonstration - tips forward and back */
+        .pitch-demo {
+            animation: pitchDemo 3s infinite ease-in-out;
+            transform: perspective(100px) rotateY(20deg) rotateZ(0deg);
+        }
+        
+        @keyframes pitchDemo {
+            0%, 100% { transform: perspective(100px) rotateY(20deg) rotateZ(0deg) rotateX(0deg); }
+            25% { transform: perspective(100px) rotateY(20deg) rotateZ(0deg) rotateX(-25deg); }
+            75% { transform: perspective(100px) rotateY(20deg) rotateZ(0deg) rotateX(25deg); }
+        }
+        
+        /* Yaw demonstration - turns left and right */
+        .yaw-demo {
+            animation: yawDemo 3s infinite ease-in-out;
+            transform: perspective(100px) rotateX(-10deg) rotateZ(0deg);
+        }
+        
+        @keyframes yawDemo {
+            0%, 100% { transform: perspective(100px) rotateX(-10deg) rotateZ(0deg) rotateY(0deg); }
+            25% { transform: perspective(100px) rotateX(-10deg) rotateZ(0deg) rotateY(-25deg); }
+            75% { transform: perspective(100px) rotateX(-10deg) rotateZ(0deg) rotateY(25deg); }
+        }
+        
+        .comparison-section h2 {
+            margin-bottom: 15px;
+            color: #4a5568;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 10px;
+        }
+        
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+        
+        .comparison-object {
+            width: 100%;
+            height: 240px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            position: relative;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: #f8fafc;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            padding: 5px;
+        }
+        
+        .comparison-object:hover {
+            border-color: #4299e1;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .comparison-object.selected {
+            border-color: #38a169;
+            border-width: 3px;
+            background: #f0fff4;
+        }
+        
+        .comparison-object.correct-selected {
+            border-color: #38a169;
+            background: #f0fff4;
+            border-width: 3px;
+        }
+        
+        .comparison-object.incorrect {
+            border-color: #e53e3e;
+            background: #fff5f5;
+            border-width: 3px;
+        }
+        
+        .comparison-object.missed {
+            border-color: #ffa726;
+            background: #fff8e1;
+            border-width: 3px;
+        }
+        
+        .result-indicator {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.95);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            border-radius: 8px;
+        }
+        
+        .result-indicator.correct-indicator {
+            background: rgba(240, 255, 244, 0.95);
+            opacity: 1;
+        }
+        
+        .result-indicator.incorrect-indicator {
+            background: rgba(255, 245, 245, 0.95);
+            opacity: 1;
+        }
+        
+        .result-indicator.missed-indicator {
+            background: rgba(255, 248, 225, 0.95);
+            opacity: 1;
+        }
+        
+        .result-icon {
+            font-size: 2em;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .correct-indicator .result-icon {
+            color: #38a169;
+        }
+        
+        .incorrect-indicator .result-icon {
+            color: #e53e3e;
+        }
+        
+        .missed-indicator .result-icon {
+            color: #ffa726;
+        }
+        
+        .result-text {
+            font-size: 0.8em;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .correct-indicator .result-text {
+            color: #2f855a;
+        }
+        
+        .incorrect-indicator .result-text {
+            color: #c53030;
+        }
+        
+        .missed-indicator .result-text {
+            color: #d69e2e;
+        }
+        
+        .timer {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a52);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        
+        .timer h3 {
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+        
+        .timer-display {
+            font-size: 2.5em;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .timer.warning {
+            background: linear-gradient(135deg, #ffa726, #ff9800);
+        }
+        
+        .timer.danger {
+            background: linear-gradient(135deg, #f44336, #d32f2f);
+            animation: pulse 1s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        .score-info {
+            background: #f8fafc;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        
+        .score-info h3 {
+            margin-bottom: 10px;
+            color: #4a5568;
+        }
+        
+        .score-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+            font-size: 0.9em;
+        }
+        
+        .controls {
+            margin-top: 20px;
+        }
+        
+        .submit-btn {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 8px;
+            background: linear-gradient(135deg, #38a169, #2f855a);
+            color: white;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 15px;
+        }
+        
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        
+        .submit-btn:disabled {
+            background: #a0aec0;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .try-again-btn {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ed8936;
+            border-radius: 8px;
+            background: white;
+            color: #ed8936;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 10px;
+        }
+        
+        .try-again-btn:hover {
+            background: #ed8936;
+            color: white;
+        }
+        
+        .new-challenge-btn {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #4299e1;
+            border-radius: 8px;
+            background: white;
+            color: #4299e1;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .new-challenge-btn:hover {
+            background: #4299e1;
+            color: white;
+        }
+        
+        .feedback {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .feedback h3 {
+            margin-bottom: 15px;
+            color: #4a5568;
+        }
+        
+        .feedback.success {
+            border-left: 5px solid #38a169;
+        }
+        
+        .feedback.partial {
+            border-left: 5px solid #ffa726;
+        }
+        
+        .feedback.failure {
+            border-left: 5px solid #e53e3e;
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .stat-item {
+            background: #f8fafc;
+            padding: 10px;
+            border-radius: 5px;
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #4299e1;
+        }
+        
+        .stat-label {
+            font-size: 0.8em;
+            color: #718096;
+        }
+        
+        .answer-breakdown {
+            margin: 20px 0;
+            padding: 15px;
+            background: #f8fafc;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+        }
+        
+        .answer-section {
+            margin-bottom: 15px;
+        }
+        
+        .answer-section h4 {
+            margin-bottom: 8px;
+            color: #4a5568;
+            font-size: 1em;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .breakdown-icon {
+            font-size: 1.2em;
+        }
+        
+        .answer-list {
+            padding: 10px 15px;
+            background: white;
+            border-radius: 5px;
+            border: 1px solid #e2e8f0;
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+            letter-spacing: 2px;
+        }
+        
+        .correct-answers {
+            color: #2f855a;
+            background: #f0fff4;
+            border-color: #68d391;
+        }
+        
+        .results-summary {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #e2e8f0;
+        }
+        
+        .summary-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 0;
+            font-size: 0.95em;
+        }
+        
+        .summary-icon {
+            font-size: 1.2em;
+            font-weight: bold;
+            width: 20px;
+            text-align: center;
+        }
+        
+        .correct-summary .summary-icon {
+            color: #38a169;
+        }
+        
+        .incorrect-summary .summary-icon {
+            color: #e53e3e;
+        }
+        
+        .missed-summary .summary-icon {
+            color: #ffa726;
+        }
+        
+        .summary-text {
+            color: #4a5568;
+        }
+        
+        @media (max-width: 1024px) {
+            .game-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .primary-area {
+                order: 1;
+            }
+            
+            .comparison-area {
+                order: 2;
+            }
+            
+            .comparison-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .header h1 {
+                font-size: 2em;
+            }
+            
+            .primary-object-container {
+                height: 300px;
+            }
+            
+            .comparison-object {
+                height: 180px;
+            }
+            
+            .comparison-rotate-btn {
+                padding: 2px 4px;
+                font-size: 0.55em;
+            }
+            
+            .rotation-controls {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+            
+            .axis-buttons {
+                justify-content: center;
+                gap: 8px;
+            }
+            
+            .rotate-btn {
+                font-size: 0.7em;
+                padding: 8px 6px;
+            }
+            
+            .demo-shape {
+                height: 50px;
+                margin-bottom: 8px;
+            }
+            
+            .demo-cube {
+                width: 25px;
+                height: 25px;
+            }
+            
+            .cube-face {
+                width: 25px;
+                height: 25px;
+                font-size: 7px;
+            }
+            
+            .cube-face.front,
+            .cube-face.back {
+                transform: translateZ(12.5px);
+            }
+            
+            .cube-face.back {
+                transform: rotateY(180deg) translateZ(12.5px);
+            }
+            
+            .cube-face.left {
+                transform: rotateY(-90deg) translateZ(12.5px);
+            }
+            
+            .cube-face.right {
+                transform: rotateY(90deg) translateZ(12.5px);
+            }
+            
+            .cube-face.top {
+                transform: rotateX(90deg) translateZ(12.5px);
+            }
+            
+            .cube-face.bottom {
+                transform: rotateX(-90deg) translateZ(12.5px);
+            }
+        }
+        
+        .loading {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 200px;
+            font-size: 1.2em;
+            color: #4a5568;
+        }
+        
+        .object-label {
+            position: absolute;
+            top: 5px;
+            left: 5px;
+            background: rgba(0,0,0,0.7);
+            color: white;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-size: 0.8em;
+        }
+        
+        .comparison-3d-container {
+            flex: 1;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+        
+        .comparison-controls {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            padding: 2px 0;
+        }
+        
+        .comparison-rotate-btn {
+            background: #718096;
+            color: white;
+            border: none;
+            border-radius: 3px;
+            padding: 3px 6px;
+            font-size: 0.6em;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .comparison-rotate-btn:hover {
+            background: #4a5568;
+            transform: scale(1.05);
+        }
+        
+        .comparison-rotate-btn:active {
+            transform: scale(0.95);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Spatial IQ Test</h1>
+            <p>Identify which objects are rotations of the primary object</p>
+        </div>
+        
+        <div class="game-container">
+            <div class="primary-area">
+                <div class="primary-object-section">
+                    <h2>Primary Object</h2>
+                    <div class="primary-object-container" id="primaryObjectContainer">
+                        <div class="loading">Loading 3D objects...</div>
+                    </div>
+                    <div class="rotation-controls">
+                        <div class="axis-controls">
+                            <div class="demo-shape">
+                                <div class="demo-cube roll-demo">
+                                    <div class="cube-face front">F</div>
+                                    <div class="cube-face back">B</div>
+                                    <div class="cube-face left">L</div>
+                                    <div class="cube-face right">R</div>
+                                    <div class="cube-face top">T</div>
+                                    <div class="cube-face bottom">Bot</div>
+                                </div>
+                                <div class="demo-arrow roll-arrow">↶ ↷</div>
+                            </div>
+                            <h4>🔄 Roll (tilt left/right)</h4>
+                            <div class="axis-buttons">
+                                <button class="rotate-btn" onclick="rotatePrimary('z', -30)" title="Roll left">
+                                    <span class="rotate-icon">↶</span> Left
+                                </button>
+                                <button class="rotate-btn" onclick="rotatePrimary('z', 30)" title="Roll right">
+                                    Right <span class="rotate-icon">↷</span>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="axis-controls">
+                            <div class="demo-shape">
+                                <div class="demo-cube pitch-demo">
+                                    <div class="cube-face front">F</div>
+                                    <div class="cube-face back">B</div>
+                                    <div class="cube-face left">L</div>
+                                    <div class="cube-face right">R</div>
+                                    <div class="cube-face top">T</div>
+                                    <div class="cube-face bottom">Bot</div>
+                                </div>
+                                <div class="demo-arrow pitch-arrow">⤴️ ⤵️</div>
+                            </div>
+                            <h4>⬆️ Pitch (tip forward/back)</h4>
+                            <div class="axis-buttons">
+                                <button class="rotate-btn" onclick="rotatePrimary('x', -30)" title="Tip forward">
+                                    <span class="rotate-icon">⤴️</span> Forward
+                                </button>
+                                <button class="rotate-btn" onclick="rotatePrimary('x', 30)" title="Tip backward">
+                                    Back <span class="rotate-icon">⤵️</span>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="axis-controls">
+                            <div class="demo-shape">
+                                <div class="demo-cube yaw-demo">
+                                    <div class="cube-face front">F</div>
+                                    <div class="cube-face back">B</div>
+                                    <div class="cube-face left">L</div>
+                                    <div class="cube-face right">R</div>
+                                    <div class="cube-face top">T</div>
+                                    <div class="cube-face bottom">Bot</div>
+                                </div>
+                                <div class="demo-arrow yaw-arrow">↺ ↻</div>
+                            </div>
+                            <h4>🔁 Yaw (turn left/right)</h4>
+                            <div class="axis-buttons">
+                                <button class="rotate-btn" onclick="rotatePrimary('y', -30)" title="Turn left">
+                                    <span class="rotate-icon">↺</span> Left
+                                </button>
+                                <button class="rotate-btn" onclick="rotatePrimary('y', 30)" title="Turn right">
+                                    Right <span class="rotate-icon">↻</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="info-panel">
+                    <div class="timer" id="timer">
+                        <h3>Time Remaining</h3>
+                        <div class="timer-display" id="timerDisplay">120</div>
+                    </div>
+                    
+                    <div class="score-info">
+                        <h3>Current Challenge</h3>
+                        <div class="score-item">
+                            <span>Level:</span>
+                            <span id="currentLevel">1</span>
+                        </div>
+                        <div class="score-item">
+                            <span>Rotations Used:</span>
+                            <span id="rotationCount">0</span>
+                        </div>
+                        <div class="score-item">
+                            <span>Selected:</span>
+                            <span id="selectedCount">0</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="comparison-area">
+                <div class="comparison-section">
+                    <h2>Select the Rotations</h2>
+                    <div class="comparison-grid" id="comparisonGrid">
+                        <!-- Comparison objects will be dynamically generated -->
+                    </div>
+                </div>
+                
+                <div class="control-panel">
+                    <div class="controls">
+                        <button class="submit-btn" id="submitBtn" onclick="submitAnswer()">
+                            Submit Answer
+                        </button>
+                        <button class="try-again-btn" id="tryAgainBtn" onclick="tryAgain()" style="display: none;">
+                            Try Again
+                        </button>
+                        <button class="new-challenge-btn" onclick="startNewChallenge()">
+                            New Challenge
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="feedback" id="feedback" style="display: none;">
+            <!-- Feedback will be shown here -->
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="spatial-iq-game.js"></script>
+</body>
+</html>
